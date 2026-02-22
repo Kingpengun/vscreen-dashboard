@@ -1,0 +1,13 @@
+name: vsdash1
+channels:
+  - conda-forge
+dependencies:
+  - python=3.9
+  - rdkit
+  - scikit-learn
+  - pandas
+  - numpy
+  - joblib
+  - pip
+  - pip:
+      - tqdm

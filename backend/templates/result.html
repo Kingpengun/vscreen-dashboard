@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DockRx Screening Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #F4F7FC;
+            --bg-card: #FFFFFF;
+            --bg-item: #F8F9FA;
+            --purple-accent: #653496;
+            --green-accent: #56941E;
+            --green-hover: #74B652;
+            --text-dark: #1A202C;
+            --text-muted: #718096;
+            --border-color: #E2E8F0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 2em;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+        }
+        .container {
+            background-color: var(--bg-card);
+            padding: 2.5em;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            width: 90%;
+            max-width: 900px;
+            border: 1px solid var(--border-color);
+            margin: 2em auto;
+        }
+        h1, h2 {
+            font-weight: 700;
+        }
+        h2 {
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5em;
+            margin-bottom: 1em;
+        }
+        h2 strong {
+            color: var(--green-accent);
+            font-weight: 700;
+        }
+        .summary p {
+            font-size: 1.2em;
+            color: var(--text-muted);
+            margin-top: 0;
+        }
+        .summary strong {
+            color: var(--green-accent);
+            font-weight: 500;
+        }
+        
+        /* ✨ Re-styled Top Hit Section ✨ */
+        .top-hit {
+            margin-bottom: 3em;
+        }
+        .molecule-image {
+            margin-bottom: 1.5em;
+            display: flex;
+            justify-content: center;
+        }
+        .molecule-image img {
+            max-width: 400px; /* Control max size */
+            width: 100%;
+            height: auto;
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1em;
+            text-align: left;
+        }
+        .prop-item {
+            background: var(--bg-item);
+            padding: 1em;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .prop-item .label {
+            font-weight: 700;
+            color: var(--purple-accent);
+            display: block;
+            margin-bottom: 0.3em;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+        .smiles-string {
+            word-break: break-all;
+            background: var(--bg-item);
+            padding: 1em;
+            border-radius: 8px;
+            margin-top: 1.5em;
+            margin-bottom: 1em;
+            font-family: monospace;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        .chart-container {
+            margin-bottom: 2.5em;
+        }
+        .button-group {
+            margin-top: 2.5em;
+        }
+        .download-link, .home-link {
+            background-color: var(--green-accent);
+            color: white;
+            font-weight: 500;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5em;
+            transition: all 0.3s ease;
+        }
+        .download-link:hover, .home-link:hover {
+            background-color: var(--green-hover);
+            transform: translateY(-2px);
+        }
+        .home-link {
+            background-color: var(--purple-accent);
+        }
+        .home-link:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Screening Results</h1>
+        <div class="summary">
+            <p>Analyzed <strong>{{ total }}</strong> molecules, identifying <strong>{{ active }}</strong> potential hits ({{percent_active}}%).</p>
+        </div>
+
+        <div class="top-hit">
+            <h2>Top Candidate (Probability: <strong>{{ "%.3f"|format(highProb) }}</strong>)</h2>
+            
+            {% if img_str %}
+            <div class="molecule-image">
+                <img src="data:image/png;base64,{{ img_str }}" alt="2D structure of the top hit molecule">
+            </div>
+            {% endif %}
+            
+            <p class="smiles-string" title="SMILES String">{{ smiles }}</p>
+
+            <div class="properties-grid">
+                <div class="prop-item"><span class="label">QED</span> {{ QED }}</div>
+                <div class="prop-item"><span class="label">MolWt</span> {{ molWt }}</div>
+                <div class="prop-item"><span class="label">LogP</span> {{ logP }}</div>
+                <div class="prop-item"><span class="label">TPSA</span> {{ TPSA }}</div>
+                <div class="prop-item"><span class="label">H-Donors</span> {{ HDonors }}</div>
+                <div class="prop-item"><span class="label">H-Acceptors</span> {{ HAcceptors }}</div>
+                <div class="prop-item"><span class="label">Rotatable Bonds</span> {{ NumRotatableBonds }}</div>
+                <div class="prop-item"><span class="label">Aromatic Rings</span> {{ NumAromaticRings }}</div>
+                <div class="prop-item"><span class="label">Fraction CSP3</span> {{ FractionCSP3 }}</div>
+                <div class="prop-item"><span class="label">Labute ASA</span> {{ LabuteASA }}</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Feature Analysis</h2>
+            {{ chart_html|safe }}
+        </div>
+        
+        <div class="button-group">
+            <a class="download-link" href="data:text/csv;charset=utf-8,{{ encoded_csv_data }}" download="predictions.csv">Download Full Dataset</a>
+            <a class="home-link" href="/">New Screening</a>
+        </div>
+    </div>
+</body>
+</html>
